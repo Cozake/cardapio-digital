@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Burger House — Cardápio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --laranja: #E8601C;
+      --escuro:  #111111;
+      --card-bg: #1A1A1A;
+      --borda:   #2A2A2A;
+      --texto:   #CCCCCC;
+    }
+
+    body { font-family: 'Inter', sans-serif; background: var(--escuro); color: white; min-height: 100vh; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(160deg, #111 40%, #2A0E00);
+      padding: 40px 24px 32px;
+      text-align: center;
+      border-bottom: 2px solid var(--laranja);
+    }
+    .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 10vw, 5rem); color: var(--laranja); letter-spacing: .06em; }
+    .hero p  { color: var(--texto); font-size: .9rem; margin-top: 6px; }
+    .hero-badges { display: flex; justify-content: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+    .badge { background: rgba(232,96,28,.12); border: 1px solid rgba(232,96,28,.3); color: var(--laranja); padding: 5px 14px; border-radius: 20px; font-size: .75rem; font-weight: 600; }
+
+    /* FILTROS */
+    .filtros { display: flex; gap: 8px; overflow-x: auto; padding: 20px 24px 0; scrollbar-width: none; }
+    .filtros::-webkit-scrollbar { display: none; }
+    .filtro { flex-shrink: 0; padding: 8px 20px; border-radius: 20px; border: 1.5px solid var(--borda); background: transparent; color: var(--texto); font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .filtro.ativo, .filtro:hover { background: var(--laranja); border-color: var(--laranja); color: white; }
+
+    /* GRID */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; padding: 20px 24px 40px; }
+
+    .item-card {
+      background: var(--card-bg); border: 1px solid var(--borda); border-radius: 12px;
+      overflow: hidden; transition: transform .22s, box-shadow .22s;
+    }
+    .item-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(232,96,28,.18); }
+
+    .item-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 4.5rem; background: linear-gradient(135deg, #1E1E1E, #2A2A2A); }
+    .item-body { padding: 18px; }
+    .item-name { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+    .item-desc { font-size: .82rem; color: var(--texto); line-height: 1.55; margin-bottom: 16px; }
+    .item-footer { display: flex; justify-content: space-between; align-items: center; }
+    .item-price { font-size: 1.1rem; font-weight: 700; color: var(--laranja); }
+    .btn-add {
+      background: var(--laranja); color: white; border: none; border-radius: 6px;
+      padding: 8px 16px; font-weight: 600; font-size: .82rem; cursor: pointer; transition: opacity .2s;
+    }
+    .btn-add:hover { opacity: .85; }
+    .badge-novo { background: var(--laranja); color: white; font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
+
+    /* CARRINHO */
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--laranja); color: white;
+      padding: 14px 24px; display: none;
+      justify-content: space-between; align-items: center;
+      font-weight: 600; font-size: .95rem;
+      box-shadow: 0 -4px 20px rgba(0,0,0,.4);
+    }
+    .cart-bar.visible { display: flex; }
+    .btn-checkout { background: white; color: var(--laranja); border: none; padding: 9px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+
+    /* MODAL CARRINHO */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; display: none; justify-content: flex-end; }
+    .overlay.visible { display: flex; }
+    .cart-panel { background: #181818; width: 100%; max-width: 400px; height: 100%; overflow-y: auto; padding: 24px; }
+    .cart-panel h3 { font-size: 1.1rem; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--borda); }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--borda); font-size: .9rem; }
+    .cart-item-info span { color: var(--texto); font-size: .8rem; }
+    .cart-qty { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { background: var(--borda); color: white; border: none; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+    .cart-total { margin-top: 20px; font-size: 1.1rem; font-weight: 700; text-align: right; color: var(--laranja); }
+    .btn-fechar { background: transparent; border: 1px solid var(--borda); color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: .85rem; margin-bottom: 16px; }
+    .btn-pedido { width: 100%; background: var(--laranja); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 16px; }
+    .vazio { text-align: center; color: var(--texto); padding: 40px 0; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🍔 Burger House</h1>
+  <p>Hambúrgueres artesanais · Curitiba, PR</p>
+  <div class="hero-badges">
+    <span class="badge">🚚 Entrega 30–45 min</span>
+    <span class="badge">⭐ 4.9 no iFood</span>
+    <span class="badge">🕐 Aberto até 23h</span>
+  </div>
+</div>
+
+<div class="filtros">
+  <button class="filtro ativo" onclick="filtrar('todos', this)">🍔 Todos</button>
+  <button class="filtro" onclick="filtrar('burger', this)">🥩 Burgers</button>
+  <button class="filtro" onclick="filtrar('porcao', this)">🍟 Porções</button>
+  <button class="filtro" onclick="filtrar('bebida', this)">🥤 Bebidas</button>
+  <button class="filtro" onclick="filtrar('sobremesa', this)">🍦 Sobremesas</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="cart-bar" id="cartBar">
+  <span id="cartInfo">🛒 0 itens</span>
+  <button class="btn-checkout" onclick="abrirCarrinho()">Ver pedido →</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="cart-panel">
+    <button class="btn-fechar" onclick="fecharCarrinho()">← Voltar</button>
+    <h3>🛒 Seu Pedido</h3>
+    <div id="cartItems"><p class="vazio">Nenhum item ainda.</p></div>
+    <div class="cart-total" id="cartTotal"></div>
+    <button class="btn-pedido" onclick="fazerPedido()">Finalizar pelo WhatsApp 🟢</button>
+  </div>
+</div>
+
+<script>
+const MENU = [
+  { id:1, cat:'burger',    nome:'Classic Smash',     desc:'Blend 150g, queijo cheddar, alface, tomate, molho especial da casa.',         preco:32, emoji:'🍔', novo:false },
+  { id:2, cat:'burger',    nome:'Double Bacon',       desc:'Dois blends 120g, bacon crocante, queijo duplo, cebola caramelizada.',         preco:42, emoji:'🥩', novo:true  },
+  { id:3, cat:'burger',    nome:'Crispy Chicken',     desc:'Frango empanado artesanal, maionese de limão siciliano, molho barbecue.',      preco:36, emoji:'🐔', novo:false },
+  { id:4, cat:'burger',    nome:'Veggie Smash',       desc:'Blend de grão-de-bico, queijo brie, rúcula, tomate seco e aioli.',            preco:34, emoji:'🌿', novo:true  },
+  { id:5, cat:'porcao',    nome:'Fritas Rústicas',    desc:'Batatas em cunha temperadas, acompanha molho aioli e ketchup artesanal.',     preco:24, emoji:'🍟', novo:false },
+  { id:6, cat:'porcao',    nome:'Onion Rings',        desc:'Anéis de cebola empanados e fritos, crocantes por fora, macios por dentro.',  preco:26, emoji:'🧅', novo:false },
+  { id:7, cat:'porcao',    nome:'Nuggets (10 un)',    desc:'Nuggets de frango artesanal com 3 opções de molho à escolha.',               preco:28, emoji:'🍗', novo:false },
+  { id:8, cat:'bebida',    nome:'Milk Shake',         desc:'Chocolate, morango ou baunilha. 400ml cremoso com chantilly.',               preco:22, emoji:'🥤', novo:false },
+  { id:9, cat:'bebida',    nome:'Limonada Suíça',     desc:'Limonada cremosa com leite condensado e hortelã fresca. 500ml.',             preco:16, emoji:'🍋', novo:true  },
+  { id:10,cat:'bebida',    nome:'Refri Lata',         desc:'Coca-Cola, Guaraná Antarctica ou Fanta. 350ml gelado.',                       preco:8,  emoji:'🥫', novo:false },
+  { id:11,cat:'sobremesa', nome:'Brownie Quente',     desc:'Brownie de chocolate com sorvete de creme e calda de caramelo.',             preco:18, emoji:'🍫', novo:false },
+  { id:12,cat:'sobremesa', nome:'Cookie Monster',     desc:'Cookie gigante recém-assado com Nutella e sorvete de baunilha.',             preco:20, emoji:'🍪', novo:true  },
+];
+
+let carrinho = {};
+let catAtual = 'todos';
+
+function renderGrid() {
+  const itens = catAtual === 'todos' ? MENU : MENU.filter(m => m.cat === catAtual);
+  document.getElementById('grid').innerHTML = itens.map(m => `
+    <div class="item-card">
+      <div class="item-img">${m.emoji}</div>
+      <div class="item-body">
+        <div class="item-name">${m.nome}${m.novo ? '<span class="badge-novo">NOVO</span>' : ''}</div>
+        <div class="item-desc">${m.desc}</div>
+        <div class="item-footer">
+          <span class="item-price">R$ ${m.preco.toFixed(2).replace('.',',')}</span>
+          <button class="btn-add" onclick="addAoCarrinho(${m.id})">+ Adicionar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filtrar(cat, btn) {
+  catAtual = cat;
+  document.querySelectorAll('.filtro').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  renderGrid();
+}
+
+function addAoCarrinho(id) {
+  carrinho[id] = (carrinho[id] || 0) + 1;
+  atualizarBar();
+}
+
+function atualizarBar() {
+  const total = Object.values(carrinho).reduce((a,b) => a+b, 0);
+  const bar = document.getElementById('cartBar');
+  document.getElementById('cartInfo').textContent = `🛒 ${total} ${total===1?'item':'itens'}`;
+  bar.classList.toggle('visible', total > 0);
+}
+
+function abrirCarrinho() {
+  const ids = Object.keys(carrinho).filter(id => carrinho[id] > 0);
+  if (!ids.length) { document.getElementById('cartItems').innerHTML = '<p class="vazio">Nenhum item ainda.</p>'; }
+  else {
+    let html = '', total = 0;
+    ids.forEach(id => {
+      const item = MENU.find(m => m.id == id);
+      const sub  = item.preco * carrinho[id];
+      total += sub;
+      html += `<div class="cart-item">
+        <div class="cart-item-info">
+          <div>${item.emoji} ${item.nome}</div>
+          <span>R$ ${item.preco.toFixed(2).replace('.',',')} cada</span>
+        </div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="altQtd(${id},-1)">−</button>
+          <span>${carrinho[id]}</span>
+          <button class="qty-btn" onclick="altQtd(${id},1)">+</button>
+        </div>
+      </div>`;
+    });
+    document.getElementById('cartItems').innerHTML = html;
+    document.getElementById('cartTotal').textContent = `Total: R$ ${total.toFixed(2).replace('.',',')}`;
+  }
+  document.getElementById('overlay').classList.add('visible');
+}
+
+function altQtd(id, delta) {
+  carrinho[id] = Math.max(0, (carrinho[id]||0) + delta);
+  if (!carrinho[id]) delete carrinho[id];
+  atualizarBar();
+  abrirCarrinho();
+}
+
+function fecharCarrinho() { document.getElementById('overlay').classList.remove('visible'); }
+
+function fazerPedido() {
+  const ids = Object.keys(carrinho).filter(id => carrinho[id] > 0);
+  if (!ids.length) return;
+  let msg = 'Olá! Quero fazer o pedido:\n\n';
+  let total = 0;
+  ids.forEach(id => {
+    const item = MENU.find(m => m.id == id);
+    const sub  = item.preco * carrinho[id];
+    total += sub;
+    msg += `• ${carrinho[id]}x ${item.nome} — R$ ${sub.toFixed(2).replace('.',',')}\n`;
+  });
+  msg += `\nTotal: R$ ${total.toFixed(2).replace('.',',')}`;
+  const url = `https://wa.me/5541999999999?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+renderGrid();
+</script>
+</body>
+</html>
